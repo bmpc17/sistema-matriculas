@@ -2,28 +2,33 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
-class UpdateDocenteRequest extends FormRequest
+class UpdateDocenteRequest extends StoreDocenteRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return false;
-    }
-
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
-        return [
-            //
+        $reglas = parent::rules();
+        $id = $this->route('docente');
+
+        $reglas['dni'] = [
+            'required',
+            'digits:8',
+            Rule::unique('docentes', 'dni')->ignore($id),
         ];
+
+        $reglas['codigo_plaza'] = [
+            'required',
+            'digits_between:4,6',
+            Rule::unique('docentes', 'codigo_plaza')->ignore($id),
+        ];
+
+        $reglas['user_id'] = [
+            'nullable',
+            Rule::unique('docentes', 'user_id')->ignore($id),
+            Rule::exists('users', 'id')->where('rol', 'docente'),
+        ];
+
+        return $reglas;
     }
 }

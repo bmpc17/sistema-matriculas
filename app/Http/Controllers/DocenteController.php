@@ -78,25 +78,36 @@ private function cuentasDisponibles(?Docente $docente = null)
      * Display the specified resource.
      */
     public function show(Docente $docente)
-    {
-        //
-    }
+{
+    $proximas = $docente->matriculas()
+        ->with(['estudiante', 'gradoSeccion'])
+        ->where('fecha_hora', '>=', now())
+        ->whereIn('estado', ['pendiente', 'confirmada'])
+        ->orderBy('fecha_hora')
+        ->take(10)
+        ->get();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Docente $docente)
-    {
-        //
-    }
+    return view('docentes.show', [
+        'docente'  => $docente->load('user'),
+        'proximas' => $proximas,
+    ]);
+}
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateDocenteRequest $request, Docente $docente)
-    {
-        //
-    }
+public function edit(Docente $docente)
+{
+    return view('docentes.edit', [
+        'docente' => $docente,
+        'cuentas' => $this->cuentasDisponibles($docente),
+    ]);
+}
+
+public function update(UpdateDocenteRequest $request, Docente $docente)
+{
+    $docente->update($request->validated());
+
+    return redirect()->route('docentes.show', $docente)
+        ->with('ok', 'Datos del docente actualizados.');
+}
 
     /**
      * Remove the specified resource from storage.
