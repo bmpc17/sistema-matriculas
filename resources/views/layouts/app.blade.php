@@ -36,11 +36,13 @@
                                 <i class="bi bi-people me-1"></i>Estudiantes
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('docentes.*') ? 'active' : '' }}" href="{{ route('docentes.index') }}">
-                                <i class="bi bi-person-badge me-1"></i>Docentes
-                            </a>
-                        </li>
+                        @if (auth()->user()->tieneRol('administrador'))
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('docentes.*') ? 'active' : '' }}" href="{{ route('docentes.index') }}">
+                                    <i class="bi bi-person-badge me-1"></i>Docentes
+                                </a>
+                            </li>
+                        @endif
                         <li class="nav-item">
                             <a class="nav-link" href="#"><i class="bi bi-door-open me-1"></i>Grados y Secciones</a>
                         </li>

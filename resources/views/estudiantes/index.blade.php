@@ -8,9 +8,11 @@
             <h1 class="h3 fw-bold mb-0">Estudiantes</h1>
             <p class="text-muted mb-0">{{ $estudiantes->total() }} estudiantes encontrados</p>
         </div>
-        <a href="{{ route('estudiantes.create') }}" class="btn btn-primary">
-            <i class="bi bi-person-plus-fill me-1"></i> Registrar estudiante
-        </a>
+        @if (auth()->user()->tieneRol('administrador', 'secretaria'))
+            <a href="{{ route('estudiantes.create') }}" class="btn btn-primary">
+                <i class="bi bi-person-plus-fill me-1"></i> Registrar estudiante
+            </a>
+        @endif
     </div>
 
     <div class="card border-0 shadow-sm mb-4">
