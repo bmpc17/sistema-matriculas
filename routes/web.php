@@ -1,42 +1,41 @@
 <?php
 
-use App\Http\Controllers\DocenteController;
-use App\Http\Controllers\EstudianteController;
-use App\Http\Controllers\SesionController;
-use Illuminate\Support\Facades\Route;
+namespace App\Http\Requests;
 
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [SesionController::class, 'create'])
-        ->name('login');
-    Route::post('/login', [SesionController::class, 'store'])
-        ->middleware('throttle:5,1')
-        ->name('login.store');
-});
+use App\Models\User;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
-Route::middleware('auth')->group(function () {
-    Route::get('/', fn () => view('inicio'))->name('inicio');
-    Route::post('/logout', [SesionController::class, 'destroy'])
-        ->name('logout');
+class UpdateUserRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
 
-    // Solo Administrador
-    Route::middleware('rol:administrador')->group(function () {
-        Route::resource('estudiantes', EstudianteController::class)
-            ->only(['destroy']);
+    public function rules(): array
+    {
+        $usuario = $this->route('usuario');
 
-        Route::resource('docentes', DocenteController::class)
-            ->except(['destroy']);
-        Route::patch('docentes/{docente}/estado',
-            [DocenteController::class, 'cambiarEstado'])
-            ->name('docentes.estado');
-    });
+        return [
+            'name'     => ['required', 'string', 'max:100'],
+            'email'    => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($usuario)],
+            'rol'      => ['required', Rule::in(array_keys(User::ROLES))],
+            'password' => ['nullable', 'confirmed', 'min:8'],
+        ];
+    }
 
-    // Administrador y Secretaría
-    Route::middleware('rol:administrador,secretaria')->group(function () {
-        Route::resource('estudiantes', EstudianteController::class)
-            ->only(['create', 'store', 'edit', 'update']);
-    });
-
-    // Cualquier usuario autenticado (Administrador, Secretaría, Docente)
-    Route::resource('estudiantes', EstudianteController::class)
-        ->only(['index', 'show']);
-});
+    public function messages(): array
+    {
+        return [
+            'name.required'      => 'Escribe el nombre del usuario.',
+            'email.required'     => 'Escribe el correo electrónico.',
+            'email.email'        => 'El correo no tiene un formato válido.',
+            'email.unique'       => 'Ya existe un usuario con ese correo.',
+            'rol.required'       => 'Selecciona un rol.',
+            'rol.in'             => 'Selecciona un rol de la lista.',
+            'password.min'       => 'La contraseña debe tener al menos 8 caracteres.',
+            'password.confirmed' => 'Las contraseñas no coinciden.',
+        ];
+    }
+}

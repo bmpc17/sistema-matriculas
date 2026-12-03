@@ -5,7 +5,7 @@
 @section('contenido')
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
-            <h1 class="h3 fw-bold mb-1">{{ $estudiante->apellidos }}, {{$estudiante->nombres }}</h1>
+            <h1 class="h3 fw-bold mb-1">{{ $estudiante->apellidos }}, {{ $estudiante->nombres }}</h1>
             <p class="text-muted mb-0">
                 <span class="badge bg-primary">DNI: {{ $estudiante->dni }}</span>
                 <span class="ms-2">{{ $estudiante->fecha_nacimiento->age }} años</span>
@@ -66,8 +66,21 @@
             <i class="bi bi-journal-bookmark me-2 text-success"></i>Últimas Matrículas
         </div>
         <div class="card-body">
-            @forelse ($matriculas as$matricula)
+            @forelse ($matriculas as $matricula)
                 <div class="d-flex justify-content-between align-items-center border-bottom py-2">
                     <div>
                         <strong>{{ $matricula->gradoSeccion->grado }} "{{ $matricula->gradoSeccion->seccion }}"</strong>
-                        <span class="text
+                        <span class="text-muted ms-2">({{ $matricula->gradoSeccion->turno }})</span>
+                        <div class="small text-muted">
+                            Tutor: {{ $matricula->docente->apellidos }}, {{ $matricula->docente->nombres }} · 
+                            Fecha: {{ $matricula->fecha_hora->format('d/m/Y H:i') }}
+                        </div>
+                    </div>
+                    <span class="badge bg-secondary text-uppercase">{{ $matricula->estado }}</span>
+                </div>
+            @empty
+                <p class="text-muted mb-0">Este estudiante no tiene matrículas registradas.</p>
+            @endforelse
+        </div>
+    </div>
+@endsection
