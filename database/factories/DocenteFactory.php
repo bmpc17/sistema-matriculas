@@ -21,9 +21,7 @@ class DocenteFactory extends Factory
             'dni'          => fake()->unique()->numerify('########'),
             'nombres'      => fake()->firstName(),
             'apellidos'    => fake()->lastName() . ' ' . fake()->lastName(),
-            'especialidad' => fake()->randomElement([
-                'Educación Primaria', 'Educación Física', 'Inglés', 'Arte y Cultura',
-            ]),
+            'especialidad' => fake()->randomElement(Docente::ESPECIALIDADES),
             'activo'       => true,
         ];
     }

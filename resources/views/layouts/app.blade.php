@@ -24,13 +24,20 @@
             <div class="collapse navbar-collapse" id="menuPrincipal">
                 <ul class="navbar-nav ms-auto gap-1">
                     <li class="nav-item">
-                        <a class="nav-link active" href="{{ route('inicio') }}"><i class="bi bi-house-door me-1"></i>Inicio</a>
+                        <a class="nav-link {{ request()->routeIs('inicio') ? 'active' : '' }}" href="{{ route('inicio') }}">
+                            <i class="bi bi-house-door me-1"></i>Inicio
+                        </a>
                     </li>
                     <li class="nav-item">
-    <a class="nav-link {{ request()->routeIs('estudiantes.*') ? 'active' : '' }}" href="{{ route('estudiantes.index') }}">
-        <i class="bi bi-people me-1"></i>Estudiantes
-    </a>
-</li>
+                        <a class="nav-link {{ request()->routeIs('estudiantes.*') ? 'active' : '' }}" href="{{ route('estudiantes.index') }}">
+                            <i class="bi bi-people me-1"></i>Estudiantes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('docentes.*') ? 'active' : '' }}" href="{{ route('docentes.index') }}">
+                            <i class="bi bi-person-badge me-1"></i>Docentes
+                        </a>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#"><i class="bi bi-door-open me-1"></i>Grados y Secciones</a>
                     </li>
@@ -46,22 +53,22 @@
     </nav>
 
     <main class="container my-4">
-    @if (session('ok'))
-        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-            <i class="bi bi-check-circle-fill me-2"></i>{{ session('ok') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
+        @if (session('ok'))
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>{{ session('ok') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
 
-    @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
 
-    @yield('contenido')
-</main>
+        @yield('contenido')
+    </main>
 
     <footer class="bg-white border-top py-3 mt-auto text-center text-muted">
         <small>DSI406 · Tecnología Backend · IES Túpac Amaru &mdash; Desarrollado por Bruno Manuel Pauccar Condori</small>

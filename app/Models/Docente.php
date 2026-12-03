@@ -35,4 +35,14 @@ class Docente extends Model
     {
         return $this->hasMany(Matricula::class);
     }
+
+    public const ESPECIALIDADES = [
+    'Educación Primaria (Tutoría)',
+    'Matemática',
+    'Comunicación',
+    'Ciencia y Tecnología',
+    'Personal Social',
+    'Educación Física',
+    'Inglés',
+];
 }
