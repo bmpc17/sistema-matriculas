@@ -15,6 +15,17 @@
             <a href="{{ route('docentes.edit', $docente) }}" class="btn btn-warning">
                 <i class="bi bi-pencil-square me-1"></i> Editar
             </a>
+
+            <form method="POST" action="{{ route('docentes.estado', $docente) }}"
+                  onsubmit="return confirm('¿Cambiar el estado de este docente?')">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="btn {{ $docente->activo ? 'btn-outline-danger' : 'btn-outline-success' }}">
+                    <i class="bi {{ $docente->activo ? 'bi-person-slash' : 'bi-person-check' }} me-1"></i>
+                    {{ $docente->activo ? 'Desactivar' : 'Activar' }}
+                </button>
+            </form>
+
             <a href="{{ route('docentes.index') }}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i> Volver al listado
             </a>

@@ -74,6 +74,27 @@ private function cuentasDisponibles(?Docente $docente = null)
         ->get();
 }
 
+public function cambiarEstado(Docente $docente)
+{
+    $docente->update(['activo' => ! $docente->activo]);
+
+    if ($docente->activo) {
+        return back()->with('ok', 'Docente activado correctamente.');
+    }
+
+    $pendientes = $docente->matriculas()
+        ->where('fecha_hora', '>=', now())
+        ->whereIn('estado', ['pendiente', 'confirmada'])
+        ->count();
+
+    $aviso = 'Docente desactivado: ya no podrá ser asignado a nuevas matrículas (RN04).';
+    if ($pendientes > 0) {
+        $aviso .= " Tiene $pendientes matrículas próximas por reasignar.";
+    }
+
+    return back()->with('ok', $aviso);
+}
+
     /**
      * Display the specified resource.
      */
