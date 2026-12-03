@@ -6,6 +6,8 @@ use App\Models\Docente;
 use App\Http\Requests\StoreDocenteRequest;
 use App\Http\Requests\UpdateDocenteRequest;
 use Illuminate\Http\Request;
+use App\Models\User;
+
 
 class DocenteController extends Controller
 {
@@ -42,17 +44,35 @@ class DocenteController extends Controller
      * Show the form for creating a new resource.
      */
     public function create()
-    {
-        //
-    }
+{
+    return view('docentes.create', [
+        'docente' => new Docente(),
+        'cuentas' => $this->cuentasDisponibles(),
+    ]);
+}
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreDocenteRequest $request)
-    {
-        //
-    }
+public function store(StoreDocenteRequest $request)
+{
+    Docente::create($request->validated());
+
+    return redirect()->route('docentes.index')
+        ->with('ok', 'Docente registrado correctamente.');
+}
+
+// Cuentas de rol docente que aún no tienen ficha vinculada
+// (más la del propio docente cuando se edita)
+private function cuentasDisponibles(?Docente $docente = null)
+{
+    return User::where('rol', 'docente')
+        ->where(function ($q) use ($docente) {
+            $q->whereDoesntHave('docente');
+            if ($docente?->user_id) {
+                $q->orWhere('id', $docente->user_id);
+            }
+        })
+        ->orderBy('name')
+        ->get();
+}
 
     /**
      * Display the specified resource.
