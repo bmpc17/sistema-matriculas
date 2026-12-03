@@ -15,40 +15,57 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark navbar-colegio shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="{{ route('inicio') }}">
+            <a class="navbar-brand fw-bold" href="{{ auth()->check() ? route('inicio') : route('login') }}">
                 <i class="bi bi-mortarboard-fill me-2"></i>{{ config('app.name') }}
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="menuPrincipal">
-                <ul class="navbar-nav ms-auto gap-1">
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('inicio') ? 'active' : '' }}" href="{{ route('inicio') }}">
-                            <i class="bi bi-house-door me-1"></i>Inicio
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('estudiantes.*') ? 'active' : '' }}" href="{{ route('estudiantes.index') }}">
-                            <i class="bi bi-people me-1"></i>Estudiantes
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('docentes.*') ? 'active' : '' }}" href="{{ route('docentes.index') }}">
-                            <i class="bi bi-person-badge me-1"></i>Docentes
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-door-open me-1"></i>Grados y Secciones</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-journal-check me-1"></i>Matrículas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#"><i class="bi bi-clipboard-data me-1"></i>Notas y Asistencias</a>
-                    </li>
-                </ul>
-            </div>
+
+            @auth
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('inicio') ? 'active' : '' }}" href="{{ route('inicio') }}">
+                                <i class="bi bi-house-door me-1"></i>Inicio
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('estudiantes.*') ? 'active' : '' }}" href="{{ route('estudiantes.index') }}">
+                                <i class="bi bi-people me-1"></i>Estudiantes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('docentes.*') ? 'active' : '' }}" href="{{ route('docentes.index') }}">
+                                <i class="bi bi-person-badge me-1"></i>Docentes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="bi bi-door-open me-1"></i>Grados y Secciones</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="bi bi-journal-check me-1"></i>Matrículas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="bi bi-clipboard-data me-1"></i>Notas y Asistencias</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-3 text-white">
+                        <small>
+                            <i class="bi bi-person-circle me-1"></i>
+                            {{ auth()->user()->name }} · <strong>{{ auth()->user()->nombreRol() }}</strong>
+                        </small>
+                        <form method="POST" action="{{ route('logout') }}" class="m-0">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-outline-light">
+                                <i class="bi bi-box-arrow-right me-1"></i> Salir
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endauth
         </div>
     </nav>
 
