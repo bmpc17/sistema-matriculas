@@ -12,6 +12,10 @@
             </p>
         </div>
         <div class="d-flex gap-2">
+            <a href="{{ route('carga-academica', ['docente' => $docente->id]) }}" class="btn btn-outline-primary">
+                <i class="bi bi-diagram-3 me-1"></i> Ver carga académica
+            </a>
+
             <a href="{{ route('docentes.edit', $docente) }}" class="btn btn-warning">
                 <i class="bi bi-pencil-square me-1"></i> Editar
             </a>

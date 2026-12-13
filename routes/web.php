@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CargaAcademicaController;
 use App\Http\Controllers\DocenteController;
 use App\Http\Controllers\EstudianteController;
 use App\Http\Controllers\MatriculaController;
@@ -54,4 +55,7 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('matriculas', MatriculaController::class)
         ->only(['index', 'show']);
+
+    Route::get('grados-secciones', [CargaAcademicaController::class, 'index'])
+        ->name('carga-academica');
 });
