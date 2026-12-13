@@ -52,7 +52,9 @@
                             <a class="nav-link" href="#"><i class="bi bi-door-open me-1"></i>Grados y Secciones</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#"><i class="bi bi-journal-check me-1"></i>Matrículas</a>
+                            <a class="nav-link {{ request()->routeIs('matriculas.*') ? 'active' : '' }}" href="{{ route('matriculas.index') }}">
+                                <i class="bi bi-journal-check me-1"></i>Matrículas
+                            </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#"><i class="bi bi-clipboard-data me-1"></i>Notas y Asistencias</a>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DocenteController;
 use App\Http\Controllers\EstudianteController;
+use App\Http\Controllers\MatriculaController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -39,9 +40,18 @@ Route::middleware('auth')->group(function () {
     Route::middleware('rol:administrador,secretaria')->group(function () {
         Route::resource('estudiantes', EstudianteController::class)
             ->only(['create', 'store', 'edit', 'update']);
+
+        Route::resource('matriculas', MatriculaController::class)
+            ->only(['create', 'store', 'edit', 'update']);
     });
 
     // Cualquier usuario autenticado (Administrador, Secretaría, Docente)
     Route::resource('estudiantes', EstudianteController::class)
+        ->only(['index', 'show']);
+
+    Route::patch('matriculas/{matricula}/estado', [MatriculaController::class, 'cambiarEstado'])
+        ->name('matriculas.estado');
+
+    Route::resource('matriculas', MatriculaController::class)
         ->only(['index', 'show']);
 });
