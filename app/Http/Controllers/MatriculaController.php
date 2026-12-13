@@ -16,9 +16,6 @@ use Illuminate\Validation\Rule;
 
 class MatriculaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $request->validate([
@@ -58,63 +55,80 @@ class MatriculaController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(Request $request)
     {
         $matricula = new Matricula([
             'estudiante_id'    => $request->query('estudiante'),
             'grado_seccion_id' => $request->query('seccion'),
             'docente_id'       => $request->query('docente'),
-            'anio_lectivo'     => $request->query('anio', now()->year),
-            'fecha_matricula'  => $request->query('fecha', today()->toDateString()),
+            'fecha_hora'       => $request->query('fecha', now()->format('Y-m-d\TH:i')),
         ]);
 
         return view('matriculas.create', $this->datosFormulario($matricula));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreMatriculaRequest $request)
     {
         $matricula = Matricula::create(
-            $this->datosDe($request) + ['estado' => 'pendiente']
+            $this->datosDe($request) + ['estado' => Matricula::ESTADO_PENDIENTE]
         );
 
         return redirect()->route('matriculas.show', $matricula)
             ->with('ok', 'Matrícula registrada correctamente para el '
-                . $matricula->fecha_matricula->format('d/m/Y') . '.');
+                . $matricula->fecha_hora->format('d/m/Y') . '.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Matricula $matricula)
     {
-        //
+        Gate::authorize('view', $matricula);
+
+        $matricula->load(['estudiante', 'docente', 'gradoSeccion']);
+
+        return view('matriculas.show', compact('matricula'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Matricula $matricula)
     {
-        //
+        if (! $matricula->esEditable()) {
+            return $this->rechazarEdicion($matricula);
+        }
+
+        return view('matriculas.edit', $this->datosFormulario($matricula));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateMatriculaRequest $request, Matricula $matricula)
     {
-        //
+        if (! $matricula->esEditable()) {
+            return $this->rechazarEdicion($matricula);
+        }
+
+        $matricula->update($this->datosDe($request));
+
+        return redirect()->route('matriculas.show', $matricula)
+            ->with('ok', 'Matrícula actualizada correctamente.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    public function cambiarEstado(Request $request, Matricula $matricula)
+    {
+        Gate::authorize('cambiarEstado', $matricula);
+
+        $nuevo = $request->validate([
+            'estado' => ['required', Rule::in(Matricula::ESTADOS)],
+        ], [
+            'estado.required' => 'Indica el nuevo estado.',
+            'estado.in'       => 'El estado indicado no es válido.',
+        ])['estado'];
+
+        if (! in_array($nuevo, $matricula->transicionesPermitidas(), true)) {
+            return back()->with('error',
+                "No se puede pasar de «{$matricula->estado}» a «{$nuevo}».");
+        }
+
+        $matricula->update(['estado' => $nuevo]);
+
+        return back()->with('ok', "La matrícula ahora está {$nuevo}.");
+    }
+
     public function destroy(Matricula $matricula)
     {
         //
@@ -126,7 +140,7 @@ class MatriculaController extends Controller
             'matricula'   => $matricula,
             'estudiantes' => Estudiante::orderBy('apellidos')->orderBy('nombres')->get(),
             'secciones'   => GradoSeccion::withCount([
-                'matriculas as ocupadas_count' => fn ($q) => $q->whereIn('estado', Matricula::ACTIVAS),
+                'matriculas as ocupadas_count' => fn ($q) => $q->whereIn('estado', Matricula::ESTADOS_ACTIVOS),
             ])->orderBy('grado')->orderBy('seccion')->get(),
             'docentes'    => Docente::activos()->orderBy('apellidos')->get(),
         ];
@@ -140,9 +154,15 @@ class MatriculaController extends Controller
             'estudiante_id'    => $datos['estudiante_id'],
             'grado_seccion_id' => $datos['grado_seccion_id'],
             'docente_id'       => $datos['docente_id'],
-            'anio_lectivo'     => $datos['anio_lectivo'],
-            'fecha_matricula'  => $datos['fecha_matricula'],
+            'fecha_hora'       => $datos['fecha_hora'],
             'observaciones'    => $datos['observaciones'] ?? null,
         ];
     }
+
+    private function rechazarEdicion(Matricula $matricula)
+    {
+        return redirect()->route('matriculas.show', $matricula)->with('error',
+            'Una matrícula culminada o anulada ya no se puede editar.');
+    }
+
 }

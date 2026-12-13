@@ -83,4 +83,18 @@ class Matricula extends Model
             ->whereYear('fecha_hora', $anio)
             ->when($ignorarId, fn (Builder $q) => $q->where('id', '!=', $ignorarId));
     }
+
+    public function esEditable(): bool
+    {
+        return in_array($this->estado, self::ESTADOS_ACTIVOS, true);
+    }
+
+    public function transicionesPermitidas(): array
+    {
+        return match ($this->estado) {
+            self::ESTADO_PENDIENTE  => [self::ESTADO_CONFIRMADA, self::ESTADO_RETIRADA],
+            self::ESTADO_CONFIRMADA => [self::ESTADO_RETIRADA],
+            default                 => [],
+        };
+    }
 }
