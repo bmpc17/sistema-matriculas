@@ -35,19 +35,15 @@ Comando para reconstruir y poblar la base de datos:
 - **Cuentas de usuario para docentes:** seeder `DocenteUsuariosSeeder` vinculado mediante `docentes.user_id` para asignar acceso a los docentes registrados.
 
 ### Cuentas de acceso de docentes (generadas por seeder)
-Contraseña inicial de las cuentas creadas con `DocenteUsuariosSeeder`: `Docente123*`
 
-| Docente | Correo | ID Usuario |
-| :--- | :--- | :---: |
-| Rodriguez Braun, Maryam | `maryam.rodriguez.braun@colegio.test` | 4 |
-| Upton Wisozk, Danika | `danika.upton.wisozk@colegio.test` | 5 |
-| Zulauf Gottlieb, Justyn | `justyn.zulauf.gottlieb@colegio.test` | 6 |
-| Jast Beatty, London | `london.jast.beatty@colegio.test` | 7 |
-| Gottlieb Gibson, Missouri | `missouri.gottlieb.gibson@colegio.test` | 8 |
-| Boyer Rohan, Joanny | `joanny.boyer.rohan@colegio.test` | 9 |
-```[cite: 10]
-
-¿Te gustaría agregar algo más a ese bloque del `README.md` o hacemos el commit con esto?
+| Docente | Correo | ID Usuario | Contraseña |
+| :--- | :--- | :---: | :--- |
+| Rodriguez Braun, Maryam | `maryam.rodriguez.braun@colegio.test` | 4 | `Docente123*` |
+| Upton Wisozk, Danika | `danika.upton.wisozk@colegio.test` | 5 | `Docente123*` |
+| Zulauf Gottlieb, Justyn | `justyn.zulauf.gottlieb@colegio.test` | 6 | `Docente123*` |
+| Jast Beatty, London | `london.jast.beatty@colegio.test` | 7 | `Docente123*` |
+| Gottlieb Gibson, Missouri | `missouri.gottlieb.gibson@colegio.test` | 8 | `Docente123*` |
+| Boyer Rohan, Joanny | `joanny.boyer.rohan@colegio.test` | 9 | `Docente123*` |
 
 
 
