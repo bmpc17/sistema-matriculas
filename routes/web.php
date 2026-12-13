@@ -4,6 +4,7 @@ use App\Http\Controllers\CargaAcademicaController;
 use App\Http\Controllers\DocenteController;
 use App\Http\Controllers\EstudianteController;
 use App\Http\Controllers\MatriculaController;
+use App\Http\Controllers\SeguimientoAcademicoController;
 use App\Http\Controllers\SesionController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -58,4 +59,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('grados-secciones', [CargaAcademicaController::class, 'index'])
         ->name('carga-academica');
+
+    Route::get('seguimiento-academico', [SeguimientoAcademicoController::class, 'index'])
+        ->name('seguimiento.index');
+    Route::post('seguimiento-academico/asistencias', [SeguimientoAcademicoController::class, 'guardarAsistencia'])
+        ->name('seguimiento.asistencias.store');
+    Route::post('seguimiento-academico/calificaciones', [SeguimientoAcademicoController::class, 'guardarCalificacion'])
+        ->name('seguimiento.calificaciones.store');
 });

@@ -59,7 +59,9 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#"><i class="bi bi-clipboard-data me-1"></i>Notas y Asistencias</a>
+                            <a class="nav-link {{ request()->routeIs('seguimiento.*') ? 'active' : '' }}" href="{{ route('seguimiento.index') }}">
+                                <i class="bi bi-clipboard-data me-1"></i>Notas y Asistencias
+                            </a>
                         </li>
                     </ul>
 
