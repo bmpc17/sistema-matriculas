@@ -13,6 +13,10 @@
         </div>
         <div class="d-flex gap-2">
             @if (auth()->user()->tieneRol('administrador', 'secretaria'))
+                <a href="{{ route('matriculas.create', ['estudiante' => $estudiante->id]) }}" class="btn btn-primary">
+                    <i class="bi bi-journal-plus me-1"></i> Matricular
+                </a>
+
                 <a href="{{ route('estudiantes.edit', $estudiante) }}" class="btn btn-warning">
                     <i class="bi bi-pencil-square me-1"></i> Editar
                 </a>

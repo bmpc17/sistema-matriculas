@@ -61,9 +61,17 @@ class MatriculaController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request)
     {
-        //
+        $matricula = new Matricula([
+            'estudiante_id'    => $request->query('estudiante'),
+            'grado_seccion_id' => $request->query('seccion'),
+            'docente_id'       => $request->query('docente'),
+            'anio_lectivo'     => $request->query('anio', now()->year),
+            'fecha_matricula'  => $request->query('fecha', today()->toDateString()),
+        ]);
+
+        return view('matriculas.create', $this->datosFormulario($matricula));
     }
 
     /**
@@ -71,7 +79,13 @@ class MatriculaController extends Controller
      */
     public function store(StoreMatriculaRequest $request)
     {
-        //
+        $matricula = Matricula::create(
+            $this->datosDe($request) + ['estado' => 'pendiente']
+        );
+
+        return redirect()->route('matriculas.show', $matricula)
+            ->with('ok', 'Matrícula registrada correctamente para el '
+                . $matricula->fecha_matricula->format('d/m/Y') . '.');
     }
 
     /**
@@ -104,5 +118,31 @@ class MatriculaController extends Controller
     public function destroy(Matricula $matricula)
     {
         //
+    }
+
+    private function datosFormulario(Matricula $matricula): array
+    {
+        return [
+            'matricula'   => $matricula,
+            'estudiantes' => Estudiante::orderBy('apellidos')->orderBy('nombres')->get(),
+            'secciones'   => GradoSeccion::withCount([
+                'matriculas as ocupadas_count' => fn ($q) => $q->whereIn('estado', Matricula::ACTIVAS),
+            ])->orderBy('grado')->orderBy('seccion')->get(),
+            'docentes'    => Docente::activos()->orderBy('apellidos')->get(),
+        ];
+    }
+
+    private function datosDe(MatriculaRequest $request): array
+    {
+        $datos = $request->validated();
+
+        return [
+            'estudiante_id'    => $datos['estudiante_id'],
+            'grado_seccion_id' => $datos['grado_seccion_id'],
+            'docente_id'       => $datos['docente_id'],
+            'anio_lectivo'     => $datos['anio_lectivo'],
+            'fecha_matricula'  => $datos['fecha_matricula'],
+            'observaciones'    => $datos['observaciones'] ?? null,
+        ];
     }
 }
