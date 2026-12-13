@@ -12,14 +12,14 @@ class Matricula extends Model
 {
     use HasFactory;
 
-    public const ESTADO_PENDIENTE = 'pendiente';
+    public const ESTADO_PENDIENTE  = 'pendiente';
     public const ESTADO_CONFIRMADA = 'confirmada';
-    public const ESTADO_RETIRADA = 'retirada';
+    public const ESTADO_CANCELADA  = 'cancelada';
 
     public const ESTADOS = [
         self::ESTADO_PENDIENTE,
         self::ESTADO_CONFIRMADA,
-        self::ESTADO_RETIRADA,
+        self::ESTADO_CANCELADA,
     ];
 
     public const ESTADOS_ACTIVOS = [
@@ -27,7 +27,14 @@ class Matricula extends Model
         self::ESTADO_CONFIRMADA,
     ];
 
+    public const ACCIONES = [
+        self::ESTADO_CONFIRMADA => 'Confirmar matrícula',
+        self::ESTADO_CANCELADA  => 'Cancelar matrícula',
+    ];
+
     protected $table = 'matriculas';
+
+    public const UPDATED_AT = null;
 
     protected $fillable = [
         'estudiante_id',
@@ -36,11 +43,10 @@ class Matricula extends Model
         'fecha_hora',
         'fecha_hora_fin',
         'estado',
-        'observaciones',
     ];
 
     protected $casts = [
-        'fecha_hora' => 'datetime',
+        'fecha_hora'     => 'datetime',
         'fecha_hora_fin' => 'datetime',
     ];
 
@@ -92,8 +98,8 @@ class Matricula extends Model
     public function transicionesPermitidas(): array
     {
         return match ($this->estado) {
-            self::ESTADO_PENDIENTE  => [self::ESTADO_CONFIRMADA, self::ESTADO_RETIRADA],
-            self::ESTADO_CONFIRMADA => [self::ESTADO_RETIRADA],
+            self::ESTADO_PENDIENTE  => [self::ESTADO_CONFIRMADA, self::ESTADO_CANCELADA],
+            self::ESTADO_CONFIRMADA => [self::ESTADO_CANCELADA],
             default                 => [],
         };
     }

@@ -32,7 +32,7 @@ class CargaAcademicaController extends Controller
         $matriculas = Matricula::query()
             ->where('docente_id', $docente->id)
             ->whereYear('fecha_hora', $anio)
-            ->where('estado', '!=', Matricula::ESTADO_RETIRADA)
+            ->where('estado', '!=', Matricula::ESTADO_CANCELADA)
             ->with(['estudiante', 'gradoSeccion'])
             ->get()
             ->sortBy(fn ($m) => $m->estudiante->apellidos);

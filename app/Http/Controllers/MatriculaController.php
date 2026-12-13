@@ -149,13 +149,14 @@ class MatriculaController extends Controller
     private function datosDe(MatriculaRequest $request): array
     {
         $datos = $request->validated();
+        $inicio = Carbon::parse($datos['fecha_hora']);
 
         return [
             'estudiante_id'    => $datos['estudiante_id'],
             'grado_seccion_id' => $datos['grado_seccion_id'],
             'docente_id'       => $datos['docente_id'],
-            'fecha_hora'       => $datos['fecha_hora'],
-            'observaciones'    => $datos['observaciones'] ?? null,
+            'fecha_hora'       => $inicio,
+            'fecha_hora_fin'   => $inicio->copy()->addMinutes(30),
         ];
     }
 
@@ -164,5 +165,4 @@ class MatriculaController extends Controller
         return redirect()->route('matriculas.show', $matricula)->with('error',
             'Una matrícula culminada o anulada ya no se puede editar.');
     }
-
 }

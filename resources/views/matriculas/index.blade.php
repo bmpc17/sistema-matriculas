@@ -91,15 +91,15 @@
                 <tbody>
                     @forelse ($matriculas as $matricula)
                         <tr>
-                            <td>{{ $matricula->fecha_matricula?->format('d/m/Y') ?? $matricula->created_at->format('d/m/Y') }}</td>
+                            <td>{{ $matricula->fecha_hora?->format('d/m/Y') ?? $matricula->created_at?->format('d/m/Y') }}</td>
                             <td>
                                 <div class="fw-semibold">{{ $matricula->estudiante->apellidos }}, {{ $matricula->estudiante->nombres }}</div>
                                 <small class="text-muted">DNI: {{ $matricula->estudiante->dni }}</small>
                             </td>
                             <td>
                                 {{ $matricula->gradoSeccion->grado ?? '' }} "{{ $matricula->gradoSeccion->seccion ?? '' }}"
-                                @if ($matricula->anio_lectivo)
-                                    <small class="text-muted d-block">Año {{ $matricula->anio_lectivo }}</small>
+                                @if ($matricula->fecha_hora)
+                                    <small class="text-muted d-block">Año {{ $matricula->fecha_hora->year }}</small>
                                 @endif
                             </td>
                             <td>

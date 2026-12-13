@@ -51,22 +51,12 @@
         @enderror
     </div>
 
-    <div class="col-md-3">
-        <label class="form-label fw-semibold">Año lectivo *</label>
-        <input type="number" name="anio_lectivo"
-               value="{{ old('anio_lectivo', $matricula->anio_lectivo ?? now()->year) }}"
-               class="form-control @error('anio_lectivo') is-invalid @enderror">
-        @error('anio_lectivo')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
-    </div>
-
-    <div class="col-md-3">
-        <label class="form-label fw-semibold">Fecha de matrícula *</label>
-        <input type="date" name="fecha_matricula"
-               value="{{ old('fecha_matricula', $matricula->fecha_matricula?->toDateString() ?? today()->toDateString()) }}"
-               class="form-control @error('fecha_matricula') is-invalid @enderror">
-        @error('fecha_matricula')
+    <div class="col-md-6">
+        <label class="form-label fw-semibold">Fecha y hora de matrícula *</label>
+        <input type="datetime-local" name="fecha_hora"
+               value="{{ old('fecha_hora', $matricula->fecha_hora?->format('Y-m-d\TH:i') ?? now()->format('Y-m-d\TH:i')) }}"
+               class="form-control @error('fecha_hora') is-invalid @enderror">
+        @error('fecha_hora')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
     </div>

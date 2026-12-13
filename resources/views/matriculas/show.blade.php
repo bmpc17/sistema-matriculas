@@ -7,7 +7,7 @@
         <div>
             <h1 class="h3 fw-bold mb-1">
                 Matrícula #{{ $matricula->id }}
-                <small class="text-muted fs-6">· Año {{ $matricula->anio_lectivo }}</small>
+                <small class="text-muted fs-6">· Año {{ $matricula->fecha_hora?->year ?? now()->year }}</small>
             </h1>
             <x-estado-matricula :estado="$matricula->estado" />
         </div>
@@ -40,13 +40,8 @@
                 </dd>
 
                 <dt class="col-sm-3 text-muted">Fecha de matrícula</dt>
-                <dd class="col-sm-9">
-                    {{ $matricula->fecha_matricula?->format('d/m/Y') ?? $matricula->created_at->format('d/m/Y') }}
-                </dd>
-
-                <dt class="col-sm-3 text-muted">Observaciones</dt>
                 <dd class="col-sm-9 mb-0">
-                    {{ $matricula->observaciones ?: 'Sin observaciones registradas.' }}
+                    {{ $matricula->fecha_hora?->format('d/m/Y H:i') ?? $matricula->created_at?->format('d/m/Y') }}
                 </dd>
             </dl>
         </div>
@@ -55,15 +50,15 @@
             @can('cambiarEstado', $matricula)
                 @foreach ($matricula->transicionesPermitidas() as $nuevo)
                     <form method="POST" action="{{ route('matriculas.estado', $matricula) }}"
-                        @if ($nuevo === 'anulada')
-                            onsubmit="return confirm('¿Seguro que deseas anular esta matrícula?')"
+                        @if ($nuevo === \App\Models\Matricula::ESTADO_CANCELADA)
+                            onsubmit="return confirm('¿Seguro que deseas cancelar esta matrícula?')"
                         @endif>
                         @csrf
                         @method('PATCH')
                         <input type="hidden" name="estado" value="{{ $nuevo }}">
                         <button type="submit"
-                            class="btn {{ $nuevo === 'anulada' ? 'btn-outline-danger' : 'btn-success' }}">
-                            <i class="bi {{ $nuevo === 'anulada' ? 'bi-x-circle' : 'bi-check-circle' }} me-1"></i>
+                            class="btn {{ $nuevo === \App\Models\Matricula::ESTADO_CANCELADA ? 'btn-outline-danger' : 'btn-success' }}">
+                            <i class="bi {{ $nuevo === \App\Models\Matricula::ESTADO_CANCELADA ? 'bi-x-circle' : 'bi-check-circle' }} me-1"></i>
                             {{ \App\Models\Matricula::ACCIONES[$nuevo] ?? ucfirst($nuevo) }}
                         </button>
                     </form>
