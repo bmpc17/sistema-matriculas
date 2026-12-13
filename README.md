@@ -24,3 +24,19 @@ Comando para reconstruir y poblar la base de datos:
 | director@colegio.test   | administrador | password   |
 | docente@colegio.test    | docente       | password   |
 | secretaria@colegio.test | secretaria    | password   |
+
+## Módulo de Matrículas y Carga Académica (Guía 06)
+
+### Permisos por rol en Matrículas
+| Acción | Administrador | Secretaría | Docente |
+| :--- | :---: | :---: | :---: |
+| Ver listado y ficha de matrículas | ✔ Todas | ✔ Todas | ✔ Solo las suyas (`MatriculaPolicy`) |
+| Registrar y editar matrículas | ✔ | ✔ | ✖ (`403`) |
+| Confirmar o anular matrícula | ✔ | ✔ | ✔ Solo las suyas (`MatriculaPolicy`) |
+| Consultar grados, secciones y carga docente | ✔ Todos | ✔ Todos | ✔ Solo su carga asignada |
+
+### Reglas de negocio implementadas
+* **RN02 (Control de duplicidad y aforo):** Impide registrar dos matrículas activas para un mismo estudiante en el mismo año lectivo y verifica vacantes disponibles en el grado y sección.
+* **RN03 (Fecha válida y zona horaria):** Configura `APP_TIMEZONE=America/Lima` y rechaza fechas de matrícula anteriores al día actual.
+* **RN04 (Docentes activos):** Solo permite asignar docentes con estado activo (`Docente::activos()`).
+* **RN06 (Bloqueo de ciclo de vida):** Impide editar matrículas en estado `culminada` o `anulada`.
