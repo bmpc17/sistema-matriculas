@@ -27,6 +27,11 @@ class Docente extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function usuario(): BelongsTo
+    {
+        return $this->user();
+    }
+
     public function gradosSecciones(): HasMany
     {
         return $this->hasMany(GradoSeccion::class);
@@ -38,24 +43,24 @@ class Docente extends Model
     }
 
     public const ESPECIALIDADES = [
-    'Educación Primaria (Tutoría)',
-    'Matemática',
-    'Comunicación',
-    'Ciencia y Tecnología',
-    'Personal Social',
-    'Educación Física',
-    'Inglés',
-];
+        'Educación Primaria (Tutoría)',
+        'Matemática',
+        'Comunicación',
+        'Ciencia y Tecnología',
+        'Personal Social',
+        'Educación Física',
+        'Inglés',
+    ];
 
     public function scopeActivos(Builder $consulta): void
-{
-    $consulta->where('activo', true);
-}
-
-public function scopeDeEspecialidad(Builder $consulta, ?string $especialidad): void
-{
-    if ($especialidad) {
-        $consulta->where('especialidad', $especialidad);
+    {
+        $consulta->where('activo', true);
     }
-}
+
+    public function scopeDeEspecialidad(Builder $consulta, ?string $especialidad): void
+    {
+        if ($especialidad) {
+            $consulta->where('especialidad', $especialidad);
+        }
+    }
 }

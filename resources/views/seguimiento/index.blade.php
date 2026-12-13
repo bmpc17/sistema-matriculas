@@ -141,59 +141,84 @@
                         <i class="bi bi-award me-2 text-primary"></i>Calificaciones
                     </div>
                     <div class="card-body">
-                        @unless ($bloqueada)
+                        @php
+                            $puedeCalificar = ! $bloqueada && auth()->user()->tieneRol('administrador', 'docente');
+                            $calActual      = $calificaciones->first();
+                        @endphp
+
+                        @if ($puedeCalificar)
                             <form method="POST" action="{{ route('seguimiento.calificaciones.store') }}" class="row g-2 mb-4">
                                 @csrf
                                 <input type="hidden" name="matricula_id" value="{{ $matriculaSeleccionada->id }}">
 
-                                <div class="col-md-4">
-                                    <label class="form-label small fw-semibold">Periodo</label>
-                                    <input type="text" name="periodo" class="form-control form-control-sm" placeholder="Ej. Bimestre I" required>
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold">Trimestre 1</label>
+                                    <input type="number" step="0.5" min="0" max="20" name="trimestre_1"
+                                           class="form-control form-control-sm"
+                                           value="{{ old('trimestre_1', $calActual?->trimestre_1) }}" placeholder="0 - 20">
                                 </div>
 
-                                <div class="col-md-5">
-                                    <label class="form-label small fw-semibold">Área / Curso</label>
-                                    <input type="text" name="area" class="form-control form-control-sm" placeholder="Ej. Matemática" required>
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold">Trimestre 2</label>
+                                    <input type="number" step="0.5" min="0" max="20" name="trimestre_2"
+                                           class="form-control form-control-sm"
+                                           value="{{ old('trimestre_2', $calActual?->trimestre_2) }}" placeholder="0 - 20">
                                 </div>
 
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-semibold">Nota (0-20)</label>
-                                    <input type="number" step="0.5" min="0" max="20" name="nota" class="form-control form-control-sm" required>
+                                <div class="col-4">
+                                    <label class="form-label small fw-semibold">Trimestre 3</label>
+                                    <input type="number" step="0.5" min="0" max="20" name="trimestre_3"
+                                           class="form-control form-control-sm"
+                                           value="{{ old('trimestre_3', $calActual?->trimestre_3) }}" placeholder="0 - 20">
                                 </div>
 
                                 <div class="col-12">
-                                    <input type="text" name="observacion" class="form-control form-control-sm" placeholder="Observación opcional">
+                                    <input type="text" name="observacion" class="form-control form-control-sm"
+                                           value="{{ old('observacion', $calActual?->observacion) }}" placeholder="Observación opcional">
                                 </div>
 
                                 <div class="col-12 mt-2">
                                     <button type="submit" class="btn btn-sm btn-primary">
-                                        <i class="bi bi-plus-circle me-1"></i> Agregar calificación
+                                        <i class="bi bi-check2-circle me-1"></i> Guardar notas
                                     </button>
                                 </div>
                             </form>
-                        @endunless
+                        @endif
 
                         <div class="table-responsive">
                             <table class="table table-sm align-middle mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Periodo</th>
-                                        <th>Área</th>
-                                        <th class="text-end">Nota</th>
+                                        <th class="text-center">Trimestre 1</th>
+                                        <th class="text-center">Trimestre 2</th>
+                                        <th class="text-center">Trimestre 3</th>
+                                        <th class="text-center">Promedio final</th>
+                                        <th class="text-end">Estado</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse ($calificaciones as $cal)
                                         <tr>
-                                            <td>{{ $cal->periodo }}</td>
-                                            <td>{{ $cal->area }}</td>
-                                            <td class="text-end fw-bold {{ $cal->nota >= 11 ? 'text-success' : 'text-danger' }}">
-                                                {{ number_format($cal->nota, 2) }}
+                                            <td class="text-center">{{ !is_null($cal->trimestre_1) ? number_format($cal->trimestre_1, 1) : '—' }}</td>
+                                            <td class="text-center">{{ !is_null($cal->trimestre_2) ? number_format($cal->trimestre_2, 1) : '—' }}</td>
+                                            <td class="text-center">{{ !is_null($cal->trimestre_3) ? number_format($cal->trimestre_3, 1) : '—' }}</td>
+                                            <td class="text-center fw-bold">
+                                                {{ !is_null($cal->promedio) ? number_format($cal->promedio, 2) : '—' }}
+                                            </td>
+                                            <td class="text-end">
+                                                @php
+                                                    $badge = match ($cal->estado_final) {
+                                                        'Aprobado'    => 'bg-success',
+                                                        'Desaprobado' => 'bg-danger',
+                                                        default       => 'bg-secondary',
+                                                    };
+                                                @endphp
+                                                <span class="badge {{ $badge }}">{{ $cal->estado_final }}</span>
                                             </td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="3" class="text-center text-muted py-3">Sin calificaciones registradas.</td>
+                                            <td colspan="5" class="text-center text-muted py-3">Sin calificaciones registradas.</td>
                                         </tr>
                                     @endforelse
                                 </tbody>

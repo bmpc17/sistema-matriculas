@@ -25,6 +25,32 @@ Comando para reconstruir y poblar la base de datos:
 | docente@colegio.test    | docente       | password   |
 | secretaria@colegio.test | secretaria    | password   |
 
+
+## Guía 07 · Seguimiento Académico, Notas por Trimestres y Usuarios de Docentes
+
+### Funcionalidades implementadas
+- **Notas y Asistencias (`seguimiento-academico`):** registro de asistencias diarias y calificaciones por **Trimestre 1**, **Trimestre 2** y **Trimestre 3**, con cálculo automático de promedio final y estado del alumno (*Aprobado* / *Desaprobado* / *Pendiente*).
+- **Filtro de matrículas confirmadas:** en el seguimiento académico solo se listan estudiantes con matrícula en estado `confirmada` y visibles para el usuario autenticado.
+- **Control de acceso por rol:** los **Docentes** y **Administradores** pueden registrar notas; **Secretaría** solo consulta las calificaciones registradas.
+- **Cuentas de usuario para docentes:** seeder `DocenteUsuariosSeeder` vinculado mediante `docentes.user_id` para asignar acceso a los docentes registrados.
+
+### Cuentas de acceso de docentes (generadas por seeder)
+Contraseña inicial de las cuentas creadas con `DocenteUsuariosSeeder`: `Docente123*`
+
+| Docente | Correo | ID Usuario |
+| :--- | :--- | :---: |
+| Rodriguez Braun, Maryam | `maryam.rodriguez.braun@colegio.test` | 4 |
+| Upton Wisozk, Danika | `danika.upton.wisozk@colegio.test` | 5 |
+| Zulauf Gottlieb, Justyn | `justyn.zulauf.gottlieb@colegio.test` | 6 |
+| Jast Beatty, London | `london.jast.beatty@colegio.test` | 7 |
+| Gottlieb Gibson, Missouri | `missouri.gottlieb.gibson@colegio.test` | 8 |
+| Boyer Rohan, Joanny | `joanny.boyer.rohan@colegio.test` | 9 |
+```[cite: 10]
+
+¿Te gustaría agregar algo más a ese bloque del `README.md` o hacemos el commit con esto?
+
+
+
 ## Módulo de Matrículas y Carga Académica (Guía 06)
 
 ### Permisos por rol en Matrículas

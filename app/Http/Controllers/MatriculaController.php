@@ -126,7 +126,14 @@ class MatriculaController extends Controller
 
         $matricula->update(['estado' => $nuevo]);
 
-        return back()->with('ok', "La matrícula ahora está {$nuevo}.");
+        $mensaje = match ($nuevo) {
+            Matricula::ESTADO_CONFIRMADA => 'La matrícula fue confirmada correctamente.',
+            Matricula::ESTADO_CANCELADA  => 'La matrícula fue cancelada.',
+            Matricula::ESTADO_CULMINADA  => 'La matrícula fue culminada; ya no permite ediciones ni nuevos registros académicos.',
+            default                      => "La matrícula ahora está {$nuevo}.",
+        };
+
+        return back()->with('ok', $mensaje);
     }
 
     public function destroy(Matricula $matricula)
@@ -163,6 +170,6 @@ class MatriculaController extends Controller
     private function rechazarEdicion(Matricula $matricula)
     {
         return redirect()->route('matriculas.show', $matricula)->with('error',
-            'Una matrícula culminada o anulada ya no se puede editar.');
+            'Una matrícula cancelada o culminada ya no se puede editar.');
     }
 }

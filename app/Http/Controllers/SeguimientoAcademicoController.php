@@ -22,11 +22,7 @@ class SeguimientoAcademicoController extends Controller
 
         $matriculas = Matricula::query()
             ->visiblesPara($usuario)
-            ->whereIn('estado', [
-                Matricula::ESTADO_CONFIRMADA,
-                Matricula::ESTADO_CULMINADA,
-                Matricula::ESTADO_PENDIENTE,
-            ])
+            ->where('estado', Matricula::ESTADO_CONFIRMADA)
             ->with(['estudiante', 'gradoSeccion', 'docente'])
             ->orderByDesc('id')
             ->get();
@@ -43,6 +39,8 @@ class SeguimientoAcademicoController extends Controller
 
         $asistenciasDelDia = collect();
         $calificaciones    = collect();
+        $promedioGeneral   = null;
+        $estadoGeneral     = 'Sin notas';
 
         if ($matriculaSeleccionada) {
             $matriculaSeleccionada->load(['asistencias', 'calificaciones']);
@@ -50,8 +48,16 @@ class SeguimientoAcademicoController extends Controller
             $asistenciasDelDia = $matriculaSeleccionada->asistencias
                 ->filter(fn (Asistencia $a) => $a->fecha?->toDateString() === $fecha);
 
-            $calificaciones = $matriculaSeleccionada->calificaciones
-                ->sortByDesc('id');
+            $calificaciones = $matriculaSeleccionada->calificaciones->sortBy('id');
+
+            $promediosValidos = $calificaciones
+                ->map(fn (Calificacion $c) => $c->promedio)
+                ->filter(fn ($p) => ! is_null($p));
+
+            if ($promediosValidos->isNotEmpty()) {
+                $promedioGeneral = round($promediosValidos->avg(), 2);
+                $estadoGeneral   = $promedioGeneral >= 11 ? 'Aprobado' : 'Desaprobado';
+            }
         }
 
         return view('seguimiento.index', [
@@ -60,11 +66,17 @@ class SeguimientoAcademicoController extends Controller
             'fecha'                 => $fecha,
             'asistenciasDelDia'     => $asistenciasDelDia,
             'calificaciones'        => $calificaciones,
+            'promedioGeneral'       => $promedioGeneral,
+            'estadoGeneral'         => $estadoGeneral,
         ]);
     }
 
     public function guardarAsistencia(Request $request)
     {
+        if (! $request->user()->tieneRol('administrador', 'secretaria', 'docente')) {
+            abort(403);
+        }
+
         $datos = $request->validate([
             'matricula_id' => ['required', 'integer', 'exists:matriculas,id'],
             'fecha'        => ['required', 'date', 'before_or_equal:today'],
@@ -79,6 +91,10 @@ class SeguimientoAcademicoController extends Controller
         ]);
 
         $matricula = Matricula::findOrFail($datos['matricula_id']);
+
+        if ($request->user()->tieneRol('docente') && (int) $matricula->docente_id !== (int) $request->user()->docente?->id) {
+            abort(403, 'Esta matrícula no pertenece a tu carga asignada.');
+        }
 
         if (! $matricula->esEditable()) {
             return back()->with('error',
@@ -104,38 +120,56 @@ class SeguimientoAcademicoController extends Controller
 
     public function guardarCalificacion(Request $request)
     {
+        if (! $request->user()->tieneRol('administrador', 'docente')) {
+            abort(403, 'Solo el administrador o el docente pueden registrar calificaciones.');
+        }
+
         $datos = $request->validate([
             'matricula_id' => ['required', 'integer', 'exists:matriculas,id'],
-            'periodo'      => ['required', 'string', 'max:30'],
-            'area'         => ['required', 'string', 'max:100'],
-            'nota'         => ['required', 'numeric', 'min:0', 'max:20'],
+            'trimestre_1'  => ['nullable', 'numeric', 'min:0', 'max:20'],
+            'trimestre_2'  => ['nullable', 'numeric', 'min:0', 'max:20'],
+            'trimestre_3'  => ['nullable', 'numeric', 'min:0', 'max:20'],
             'observacion'  => ['nullable', 'string', 'max:255'],
         ], [
-            'matricula_id.required' => 'Selecciona una matrícula.',
-            'periodo.required'      => 'Indica el periodo académico.',
-            'area.required'         => 'Indica el área o curso.',
-            'nota.required'         => 'Ingresa una calificación.',
-            'nota.min'              => 'La nota mínima es 0.',
-            'nota.max'              => 'La nota máxima es 20.',
+            'matricula_id.required' => 'Selecciona un estudiante.',
+            'trimestre_1.min'       => 'Trimestre 1 mínimo es 0.',
+            'trimestre_1.max'       => 'Trimestre 1 máximo es 20.',
+            'trimestre_2.min'       => 'Trimestre 2 mínimo es 0.',
+            'trimestre_2.max'       => 'Trimestre 2 máximo es 20.',
+            'trimestre_3.min'       => 'Trimestre 3 mínimo es 0.',
+            'trimestre_3.max'       => 'Trimestre 3 máximo es 20.',
         ]);
+
+        if (
+            is_null($datos['trimestre_1'] ?? null) &&
+            is_null($datos['trimestre_2'] ?? null) &&
+            is_null($datos['trimestre_3'] ?? null)
+        ) {
+            return back()->withInput()->with('error', 'Ingresa al menos una nota en Trimestre 1, 2 o 3.');
+        }
 
         $matricula = Matricula::findOrFail($datos['matricula_id']);
 
-        if (! $matricula->esEditable()) {
-            return back()->with('error',
-                'No se pueden agregar calificaciones a una matrícula culminada o cancelada.');
+        if ($request->user()->tieneRol('docente') && (int) $matricula->docente_id !== (int) $request->user()->docente?->id) {
+            abort(403, 'Este estudiante no pertenece a tu carga asignada.');
         }
 
-        Calificacion::create([
-            'matricula_id' => $matricula->id,
-            'periodo'      => $datos['periodo'],
-            'area'         => $datos['area'],
-            'nota'         => $datos['nota'],
-            'observacion'  => $datos['observacion'] ?? null,
-        ]);
+        if (! $matricula->esEditable()) {
+            return back()->with('error', 'No se pueden modificar notas de una matrícula no editable.');
+        }
+
+        Calificacion::updateOrCreate(
+            ['matricula_id' => $matricula->id],
+            [
+                'trimestre_1' => $datos['trimestre_1'] ?? null,
+                'trimestre_2' => $datos['trimestre_2'] ?? null,
+                'trimestre_3' => $datos['trimestre_3'] ?? null,
+                'observacion' => $datos['observacion'] ?? null,
+            ]
+        );
 
         return redirect()->route('seguimiento.index', [
             'matricula_id' => $matricula->id,
-        ])->with('ok', 'Calificación registrada correctamente.');
+        ])->with('ok', 'Notas guardadas correctamente.');
     }
 }

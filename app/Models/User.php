@@ -24,7 +24,6 @@ class User extends Authenticatable
      * @return array<string, string>
      */
     protected function casts(): array
-        
     {
         return [
             'email_verified_at' => 'datetime',
@@ -33,23 +32,23 @@ class User extends Authenticatable
     }
 
     public const ROLES = [
-    'administrador' => 'Administrador',
-    'docente'       => 'Docente',
-    'secretaria'    => 'Secretaría',
-];
+        'administrador' => 'Administrador',
+        'docente'       => 'Docente',
+        'secretaria'    => 'Secretaría',
+    ];
 
-public function tieneRol(string ...$roles): bool
-{
-    return in_array($this->rol, $roles, true);
-}
+    public function tieneRol(string ...$roles): bool
+    {
+        return in_array($this->rol, $roles, true);
+    }
 
-public function nombreRol(): string
-{
-    return self::ROLES[$this->rol] ?? 'Sin rol';
-}
+    public function nombreRol(): string
+    {
+        return self::ROLES[$this->rol] ?? 'Sin rol';
+    }
 
     public function docente(): HasOne
-{
-    return $this->hasOne(Docente::class);
-}
+    {
+        return $this->hasOne(Docente::class);
+    }
 }

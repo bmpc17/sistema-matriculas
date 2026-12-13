@@ -14,18 +14,46 @@ class Calificacion extends Model
 
     protected $fillable = [
         'matricula_id',
-        'periodo',
-        'area',
-        'nota',
+        'trimestre_1',
+        'trimestre_2',
+        'trimestre_3',
         'observacion',
     ];
 
     protected $casts = [
-        'nota' => 'decimal:2',
+        'trimestre_1' => 'decimal:2',
+        'trimestre_2' => 'decimal:2',
+        'trimestre_3' => 'decimal:2',
     ];
 
     public function matricula(): BelongsTo
     {
         return $this->belongsTo(Matricula::class);
+    }
+
+    public function getPromedioAttribute(): ?float
+    {
+        $notas = collect([
+            $this->trimestre_1,
+            $this->trimestre_2,
+            $this->trimestre_3,
+        ])->filter(fn ($n) => ! is_null($n))->map(fn ($n) => (float) $n);
+
+        if ($notas->isEmpty()) {
+            return null;
+        }
+
+        return round($notas->avg(), 2);
+    }
+
+    public function getEstadoFinalAttribute(): string
+    {
+        $promedio = $this->promedio;
+
+        if (is_null($promedio)) {
+            return 'Pendiente';
+        }
+
+        return $promedio >= 11 ? 'Aprobado' : 'Desaprobado';
     }
 }
