@@ -2,27 +2,47 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 class Matricula extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'estudiante_id', 'grado_seccion_id', 'docente_id',
-        'fecha_hora', 'fecha_hora_fin', 'estado',
+    public const ESTADO_PENDIENTE = 'pendiente';
+    public const ESTADO_CONFIRMADA = 'confirmada';
+    public const ESTADO_RETIRADA = 'retirada';
+
+    public const ESTADOS = [
+        self::ESTADO_PENDIENTE,
+        self::ESTADO_CONFIRMADA,
+        self::ESTADO_RETIRADA,
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'fecha_hora'     => 'datetime',
-            'fecha_hora_fin' => 'datetime',
-        ];
-    }
+    public const ESTADOS_ACTIVOS = [
+        self::ESTADO_PENDIENTE,
+        self::ESTADO_CONFIRMADA,
+    ];
+
+    protected $table = 'matriculas';
+
+    protected $fillable = [
+        'estudiante_id',
+        'grado_seccion_id',
+        'docente_id',
+        'fecha_hora',
+        'fecha_hora_fin',
+        'estado',
+        'observaciones',
+    ];
+
+    protected $casts = [
+        'fecha_hora' => 'datetime',
+        'fecha_hora_fin' => 'datetime',
+    ];
 
     public function estudiante(): BelongsTo
     {
@@ -39,8 +59,28 @@ class Matricula extends Model
         return $this->belongsTo(Docente::class);
     }
 
-    public function seguimientoAcademico(): HasOne
+    public function scopeActivas(Builder $query): Builder
     {
-        return $this->hasOne(SeguimientoAcademico::class);
+        return $query->whereIn('estado', self::ESTADOS_ACTIVOS);
+    }
+
+    public function scopeDelDia(Builder $consulta, Carbon|string $fecha): Builder
+    {
+        return $consulta->whereDate('fecha_hora', Carbon::parse($fecha)->toDateString());
+    }
+
+    public function scopeVisiblesPara(Builder $consulta, User $usuario): void
+    {
+        if ($usuario->tieneRol('docente')) {
+            $consulta->where('docente_id', $usuario->docente?->id ?? 0);
+        }
+    }
+
+    public function scopeDuplicadaEnAnio(Builder $query, int $estudianteId, int $anio, ?int $ignorarId = null): Builder
+    {
+        return $query->activas()
+            ->where('estudiante_id', $estudianteId)
+            ->whereYear('fecha_hora', $anio)
+            ->when($ignorarId, fn (Builder $q) => $q->where('id', '!=', $ignorarId));
     }
 }

@@ -14,13 +14,21 @@ class GradoSeccion extends Model
     protected $table = 'grados_secciones';
 
     protected $fillable = [
-        'docente_id', 'codigo_aula', 'grado', 'seccion',
-        'turno', 'vacantes_disponibles', 'activo',
+        'docente_id',
+        'codigo_aula',
+        'grado',
+        'seccion',
+        'turno',
+        'vacantes_disponibles',
+        'activo',
     ];
 
     protected function casts(): array
     {
-        return ['activo' => 'boolean'];
+        return [
+            'vacantes_disponibles' => 'integer',
+            'activo' => 'boolean',
+        ];
     }
 
     public function docente(): BelongsTo
@@ -31,5 +39,15 @@ class GradoSeccion extends Model
     public function matriculas(): HasMany
     {
         return $this->hasMany(Matricula::class);
+    }
+
+    public function vacantesDisponibles(?int $ignorarMatriculaId = null): int
+    {
+        $ocupadas = $this->matriculas()
+            ->activas()
+            ->when($ignorarMatriculaId, fn ($q) => $q->where('id', '!=', $ignorarMatriculaId))
+            ->count();
+
+        return max(0, (int) $this->vacantes_disponibles - $ocupadas);
     }
 }
