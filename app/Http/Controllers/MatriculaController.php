@@ -27,8 +27,10 @@ class MatriculaController extends Controller
             'estado.in'         => 'El estado del filtro no es válido.',
         ]);
 
-        $matriculas = Matricula::query()
-            ->visiblesPara($request->user())
+        $usuario = $request->user();
+
+        $query = Matricula::query()
+            ->visiblesPara($usuario)
             ->with(['estudiante', 'docente', 'gradoSeccion'])
             ->when($request->filled('fecha'),
                 fn ($q) => $q->delDia(Carbon::parse($request->input('fecha'))))
@@ -45,9 +47,18 @@ class MatriculaController extends Controller
                     });
                 });
             })
-            ->latest('id')
-            ->paginate(15)
-            ->withQueryString();
+            ->latest('id');
+
+        if ($usuario?->tieneRol('docente')) {
+            $query->where('estado', Matricula::ESTADO_CONFIRMADA);
+
+            $docenteId = $usuario->docente?->id;
+            if ($docenteId) {
+                $query->where('docente_id', $docenteId);
+            }
+        }
+
+        $matriculas = $query->paginate(15)->withQueryString();
 
         return view('matriculas.index', [
             'matriculas' => $matriculas,
@@ -70,16 +81,20 @@ class MatriculaController extends Controller
     public function store(StoreMatriculaRequest $request)
     {
         $matricula = Matricula::create(
-            $this->datosDe($request) + ['estado' => Matricula::ESTADO_PENDIENTE]
+            $this->datosDe($request) + ['estado' => Matricula::ESTADO_CONFIRMADA]
         );
 
         return redirect()->route('matriculas.show', $matricula)
-            ->with('ok', 'Matrícula registrada correctamente para el '
+            ->with('ok', 'Matrícula registrada y confirmada correctamente para el '
                 . $matricula->fecha_hora->format('d/m/Y') . '.');
     }
 
-    public function show(Matricula $matricula)
+    public function show(Request $request, Matricula $matricula)
     {
+        if ($request->user()?->tieneRol('docente')) {
+            abort(403, 'Los docentes no tienen acceso a la ficha de matrícula.');
+        }
+
         Gate::authorize('view', $matricula);
 
         $matricula->load(['estudiante', 'docente', 'gradoSeccion']);

@@ -1,23 +1,41 @@
 @extends('layouts.app')
 
-@section('titulo', 'Matrículas')
+@section('titulo', auth()->user()->tieneRol('docente') ? 'Estudiantes Matriculados' : 'Matrículas')
 
 @section('contenido')
+    @php
+        $esDocente = auth()->user()->tieneRol('docente');
+    @endphp
+
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
         <div>
-            <h1 class="h3 fw-bold mb-0">Matrículas</h1>
-            <p class="text-muted mb-0">Registro y seguimiento de matrículas escolares</p>
+            <h1 class="h3 fw-bold mb-0">
+                @if ($esDocente)
+                    Estudiantes Matriculados
+                @else
+                    Gestión de Matrículas
+                @endif
+            </h1>
+            <p class="text-muted mb-0">
+                @if ($esDocente)
+                    Consulta de alumnos matriculados confirmados de tu carga asignada
+                @else
+                    Registro y seguimiento de matrículas escolares
+                @endif
+            </p>
         </div>
 
         <div class="d-flex gap-2">
-            <a href="{{ route('matriculas.index', ['fecha' => today()->toDateString()]) }}" class="btn btn-outline-primary">
-                <i class="bi bi-calendar-check me-1"></i> Matrículas de hoy
-            </a>
-            @if (auth()->user()->tieneRol('administrador', 'secretaria'))
-                <a href="{{ route('matriculas.create') }}" class="btn btn-primary">
-                    <i class="bi bi-plus-lg me-1"></i> Registrar matrícula
+            @unless ($esDocente)
+                <a href="{{ route('matriculas.index', ['fecha' => today()->toDateString()]) }}" class="btn btn-outline-primary">
+                    <i class="bi bi-calendar-check me-1"></i> Matrículas de hoy
                 </a>
-            @endif
+                @if (auth()->user()->tieneRol('administrador', 'secretaria'))
+                    <a href="{{ route('matriculas.create') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i> Registrar matrícula
+                    </a>
+                @endif
+            @endunless
         </div>
     </div>
 
@@ -30,7 +48,7 @@
                     <input type="date" name="fecha" value="{{ request('fecha') }}" class="form-control form-control-sm">
                 </div>
 
-                @unless (auth()->user()->tieneRol('docente'))
+                @unless ($esDocente)
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold">Docente tutor</label>
                         <select name="docente" class="form-select form-select-sm">
@@ -42,21 +60,21 @@
                             @endforeach
                         </select>
                     </div>
+
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Estado</label>
+                        <select name="estado" class="form-select form-select-sm">
+                            <option value="">Todos</option>
+                            @foreach (\App\Models\Matricula::ESTADOS as $e)
+                                <option value="{{ $e }}" @selected(request('estado') === $e)>
+                                    {{ ucfirst($e) }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 @endunless
 
-                <div class="col-md-2">
-                    <label class="form-label small fw-semibold">Estado</label>
-                    <select name="estado" class="form-select form-select-sm">
-                        <option value="">Todos</option>
-                        @foreach (\App\Models\Matricula::ESTADOS as $e)
-                            <option value="{{ $e }}" @selected(request('estado') === $e)>
-                                {{ ucfirst($e) }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="col-md-3">
+                <div class="{{ $esDocente ? 'col-md-7' : 'col-md-3' }}">
                     <label class="form-label small fw-semibold">Estudiante</label>
                     <input type="search" name="buscar" placeholder="Apellidos o DNI"
                            value="{{ request('buscar') }}" class="form-control form-control-sm">
@@ -85,7 +103,9 @@
                         <th>Grado y Sección</th>
                         <th>Docente tutor</th>
                         <th>Estado</th>
-                        <th class="text-end">Acciones</th>
+                        @if (! $esDocente)
+                            <th class="text-end">Acciones</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -109,15 +129,17 @@
                             <td>
                                 <x-estado-matricula :estado="$matricula->estado" />
                             </td>
-                            <td class="text-end">
-                                <a href="{{ route('matriculas.show', $matricula) }}" class="btn btn-sm btn-outline-primary">
-                                    Ver
-                                </a>
-                            </td>
+                            @if (! $esDocente)
+                                <td class="text-end">
+                                    <a href="{{ route('matriculas.show', $matricula) }}" class="btn btn-sm btn-outline-primary">
+                                        Ver
+                                    </a>
+                                </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
+                            <td colspan="{{ $esDocente ? 5 : 6 }}" class="text-center text-muted py-4">
                                 No hay matrículas registradas con esos filtros.
                             </td>
                         </tr>

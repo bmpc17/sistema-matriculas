@@ -25,17 +25,25 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="menuPrincipal">
+                    @php
+                        $esDocente = auth()->user()?->tieneRol('docente');
+                    @endphp
+
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-1">
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('inicio') ? 'active' : '' }}" href="{{ route('inicio') }}">
                                 <i class="bi bi-house-door me-1"></i>Inicio
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('estudiantes.*') ? 'active' : '' }}" href="{{ route('estudiantes.index') }}">
-                                <i class="bi bi-people me-1"></i>Estudiantes
-                            </a>
-                        </li>
+
+                        @if (! $esDocente)
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('estudiantes.*') ? 'active' : '' }}" href="{{ route('estudiantes.index') }}">
+                                    <i class="bi bi-people me-1"></i>Estudiantes
+                                </a>
+                            </li>
+                        @endif
+
                         @if (auth()->user()->tieneRol('administrador'))
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('docentes.*') ? 'active' : '' }}" href="{{ route('docentes.index') }}">
@@ -48,21 +56,43 @@
                                 </a>
                             </li>
                         @endif
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('carga-academica') ? 'active' : '' }}" href="{{ route('carga-academica') }}">
-                                <i class="bi bi-door-open me-1"></i>Grados y Secciones
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('matriculas.*') ? 'active' : '' }}" href="{{ route('matriculas.index') }}">
-                                <i class="bi bi-journal-check me-1"></i>Matrículas
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('seguimiento.*') ? 'active' : '' }}" href="{{ route('seguimiento.index') }}">
-                                <i class="bi bi-clipboard-data me-1"></i>Notas y Asistencias
-                            </a>
-                        </li>
+
+                        @if (! $esDocente)
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('carga-academica') ? 'active' : '' }}" href="{{ route('carga-academica') }}">
+                                    <i class="bi bi-door-open me-1"></i>Grados y Secciones
+                                </a>
+                            </li>
+                        @endif
+
+                        @if ($esDocente)
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('matriculas.*') ? 'active' : '' }}" href="{{ route('matriculas.index') }}">
+                                    <i class="bi bi-person-check me-1"></i>Matriculados
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('seguimiento.asistencia') ? 'active' : '' }}" href="{{ route('seguimiento.asistencia') }}">
+                                    <i class="bi bi-calendar-check me-1"></i>Asistencia
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('seguimiento.notas') ? 'active' : '' }}" href="{{ route('seguimiento.notas') }}">
+                                    <i class="bi bi-journal-text me-1"></i>Notas
+                                </a>
+                            </li>
+                        @else
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('matriculas.*') ? 'active' : '' }}" href="{{ route('matriculas.index') }}">
+                                    <i class="bi bi-journal-check me-1"></i>Matrículas
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ request()->routeIs('seguimiento.*') ? 'active' : '' }}" href="{{ route('seguimiento.index') }}">
+                                    <i class="bi bi-clipboard-data me-1"></i>Notas y Asistencias
+                                </a>
+                            </li>
+                        @endif
                     </ul>
 
                     <div class="d-flex align-items-center gap-3 text-white">

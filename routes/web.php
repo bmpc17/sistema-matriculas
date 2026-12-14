@@ -62,6 +62,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('seguimiento-academico', [SeguimientoAcademicoController::class, 'index'])
         ->name('seguimiento.index');
+    Route::get('asistencia', [SeguimientoAcademicoController::class, 'asistencia'])
+        ->name('seguimiento.asistencia');
+    Route::get('notas', [SeguimientoAcademicoController::class, 'notas'])
+        ->name('seguimiento.notas');
     Route::post('seguimiento-academico/asistencias', [SeguimientoAcademicoController::class, 'guardarAsistencia'])
         ->name('seguimiento.asistencias.store');
     Route::post('seguimiento-academico/calificaciones', [SeguimientoAcademicoController::class, 'guardarCalificacion'])

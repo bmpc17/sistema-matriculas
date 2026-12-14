@@ -48,21 +48,17 @@
 
         <div class="card-footer bg-white d-flex flex-wrap gap-2">
             @can('cambiarEstado', $matricula)
-                @foreach ($matricula->transicionesPermitidas() as $nuevo)
+                @if ($matricula->estado !== \App\Models\Matricula::ESTADO_CANCELADA)
                     <form method="POST" action="{{ route('matriculas.estado', $matricula) }}"
-                        @if ($nuevo === \App\Models\Matricula::ESTADO_CANCELADA)
-                            onsubmit="return confirm('¿Seguro que deseas cancelar esta matrícula?')"
-                        @endif>
+                        onsubmit="return confirm('¿Seguro que deseas cancelar esta matrícula?')">
                         @csrf
                         @method('PATCH')
-                        <input type="hidden" name="estado" value="{{ $nuevo }}">
-                        <button type="submit"
-                            class="btn {{ $nuevo === \App\Models\Matricula::ESTADO_CANCELADA ? 'btn-outline-danger' : 'btn-success' }}">
-                            <i class="bi {{ $nuevo === \App\Models\Matricula::ESTADO_CANCELADA ? 'bi-x-circle' : 'bi-check-circle' }} me-1"></i>
-                            {{ \App\Models\Matricula::ACCIONES[$nuevo] ?? ucfirst($nuevo) }}
+                        <input type="hidden" name="estado" value="{{ \App\Models\Matricula::ESTADO_CANCELADA }}">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-x-circle me-1"></i> Cancelar matrícula
                         </button>
                     </form>
-                @endforeach
+                @endif
             @endcan
 
             @if ($matricula->esEditable() && auth()->user()->tieneRol('administrador', 'secretaria'))

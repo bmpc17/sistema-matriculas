@@ -12,6 +12,21 @@ class SeguimientoAcademicoController extends Controller
 {
     public function index(Request $request)
     {
+        return $this->renderSeccion($request, 'ambos');
+    }
+
+    public function asistencia(Request $request)
+    {
+        return $this->renderSeccion($request, 'asistencia');
+    }
+
+    public function notas(Request $request)
+    {
+        return $this->renderSeccion($request, 'notas');
+    }
+
+    private function renderSeccion(Request $request, string $seccion)
+    {
         $request->validate([
             'matricula_id' => ['nullable', 'integer', 'exists:matriculas,id'],
             'fecha'        => ['nullable', 'date'],
@@ -32,7 +47,7 @@ class SeguimientoAcademicoController extends Controller
         if ($request->filled('matricula_id')) {
             $matriculaSeleccionada = $matriculas->firstWhere('id', $request->integer('matricula_id'));
             abort_if(! $matriculaSeleccionada, 403,
-                'No tienes permiso para acceder al seguimiento de esta matrícula.');
+                'No tienes permiso para acceder a este estudiante.');
         } else {
             $matriculaSeleccionada = $matriculas->first();
         }
@@ -60,6 +75,12 @@ class SeguimientoAcademicoController extends Controller
             }
         }
 
+        $rutaForm = match ($seccion) {
+            'asistencia' => route('seguimiento.asistencia'),
+            'notas'      => route('seguimiento.notas'),
+            default      => route('seguimiento.index'),
+        };
+
         return view('seguimiento.index', [
             'matriculas'            => $matriculas,
             'matriculaSeleccionada' => $matriculaSeleccionada,
@@ -68,13 +89,15 @@ class SeguimientoAcademicoController extends Controller
             'calificaciones'        => $calificaciones,
             'promedioGeneral'       => $promedioGeneral,
             'estadoGeneral'         => $estadoGeneral,
+            'seccionActiva'         => $seccion,
+            'rutaForm'              => $rutaForm,
         ]);
     }
 
     public function guardarAsistencia(Request $request)
     {
-        if (! $request->user()->tieneRol('administrador', 'secretaria', 'docente')) {
-            abort(403);
+        if (! $request->user()->tieneRol('docente')) {
+            abort(403, 'Solo el docente asignado puede registrar asistencias.');
         }
 
         $datos = $request->validate([
@@ -92,7 +115,7 @@ class SeguimientoAcademicoController extends Controller
 
         $matricula = Matricula::findOrFail($datos['matricula_id']);
 
-        if ($request->user()->tieneRol('docente') && (int) $matricula->docente_id !== (int) $request->user()->docente?->id) {
+        if ((int) $matricula->docente_id !== (int) $request->user()->docente?->id) {
             abort(403, 'Esta matrícula no pertenece a tu carga asignada.');
         }
 
@@ -112,7 +135,7 @@ class SeguimientoAcademicoController extends Controller
             ]
         );
 
-        return redirect()->route('seguimiento.index', [
+        return redirect()->route('seguimiento.asistencia', [
             'matricula_id' => $matricula->id,
             'fecha'        => $datos['fecha'],
         ])->with('ok', 'Asistencia guardada correctamente.');
@@ -120,8 +143,8 @@ class SeguimientoAcademicoController extends Controller
 
     public function guardarCalificacion(Request $request)
     {
-        if (! $request->user()->tieneRol('administrador', 'docente')) {
-            abort(403, 'Solo el administrador o el docente pueden registrar calificaciones.');
+        if (! $request->user()->tieneRol('docente')) {
+            abort(403, 'Solo el docente asignado puede registrar calificaciones.');
         }
 
         $datos = $request->validate([
@@ -150,7 +173,7 @@ class SeguimientoAcademicoController extends Controller
 
         $matricula = Matricula::findOrFail($datos['matricula_id']);
 
-        if ($request->user()->tieneRol('docente') && (int) $matricula->docente_id !== (int) $request->user()->docente?->id) {
+        if ((int) $matricula->docente_id !== (int) $request->user()->docente?->id) {
             abort(403, 'Este estudiante no pertenece a tu carga asignada.');
         }
 
@@ -168,7 +191,7 @@ class SeguimientoAcademicoController extends Controller
             ]
         );
 
-        return redirect()->route('seguimiento.index', [
+        return redirect()->route('seguimiento.notas', [
             'matricula_id' => $matricula->id,
         ])->with('ok', 'Notas guardadas correctamente.');
     }
